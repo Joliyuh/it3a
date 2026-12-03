@@ -12,7 +12,7 @@ require_once(__DIR__ . '/../functions/session.php');
 define('BASE_URL','http://localhost/it3a');
 
 define('DB_HOST','localhost');
-define('DB_NAME','it3a_lab_db');
+define('DB_NAME','bulaknimama');
 define('DB_USER','root');
 define('DB_PASS','');
 
