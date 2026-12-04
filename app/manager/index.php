@@ -269,126 +269,84 @@ if ($section === 'tanom' && $action === 'update') {
 }
 
 // =====================================
-// BORROW RECORDS
+// ORDERS
 // =====================================
 
-if ($section === 'borrow') {
+if ($section === 'orders') {
 
-    // Fetch Students
+    // Fetch Users for dropdown
     $stmt = $pdo->query("
         SELECT
-            student_id,
-            student_first_name,
-            student_last_name
-        FROM students
-        ORDER BY student_last_name, student_first_name
+            user_id,
+            user_username,
+            user_email
+        FROM users
+        ORDER BY user_username, user_email
     ");
 
     $students = $stmt->fetchAll();
 
-    // Fetch Books
+    // Fetch Tanom for dropdown
     $stmt = $pdo->query("
         SELECT
-            book_id,
-            book_title,
-            book_author
-        FROM books
-        ORDER BY book_title
+            tanom_id,
+            tanom_name,
+            tanom_category
+        FROM tanom
+        ORDER BY tanom_name
     ");
 
-    $books = $stmt->fetchAll();
+    $tanomList = $stmt->fetchAll();
 
-    // Fetch Borrow Records
+    // Fetch Order Records
     $stmt = $pdo->query("
         SELECT
-            b.borrow_id,
-            b.borrow_date,
-            b.borrow_return_date,
-            s.student_first_name,
-            s.student_last_name,
-            bk.book_title,
-            bk.book_author
-        FROM borrow b
-        JOIN students s ON b.student_id = s.student_id
-        JOIN books bk ON b.book_id = bk.book_id
-        ORDER BY b.borrow_id DESC
+            o.order_id,
+            o.order_date,
+            o.delivery_date,
+            u.user_username,
+            u.user_email
+            t.tanom_name,
+            t.tanom_category
+        FROM orders o
+        JOIN users u ON o.user_id = u.user_id
+        JOIN tanom t ON o.tanom_id = t.tanom_id
+        ORDER BY o.order_id DESC
     ");
 
-    $borrows = $stmt->fetchAll();
+    $orders = $stmt->fetchAll();
 }
 
-// Borrow Book
-if ($section === 'borrow' && $action === 'create') {
+// Create Order
+if ($section === 'orders' && $action === 'create') {
 
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
-        $studentId = (int) ($_POST['student_id'] ?? 0);
-        $bookId = (int) ($_POST['book_id'] ?? 0);
+        $userId = (int) ($_POST['user_id'] ?? 0);
+        $tanomId = (int) ($_POST['tanom_id'] ?? 0);
 
-        if ($studentId > 0 && $bookId > 0) {
+        if ($userId > 0 && $tanomId > 0) {
 
-            // Check Student Borrow Status
-            $stmt = $pdo->prepare("
-                SELECT borrow_id
-                FROM borrow
-                WHERE student_id = ?
-                AND borrow_return_date IS NULL
-                LIMIT 1
+        $stmt = $pdo->prepare("
+            INSERT INTO orders (
+                user_id,
+                tanom_id
+                )
+                VALUES (?, ?)
             ");
 
-            $stmt->execute([$studentId]);
-            $studentBorrow = $stmt->fetch();
+            $stmt->execute([
+                $userId,
+                $tanomId
+            ]);
 
-            if ($studentBorrow) {
-
-                setAlert(
-                    'This student cannot borrow another book because a previous book has not been returned yet.'
-                );
-
-            } else {
-
-                // Check Book Availability
-                $stmt = $pdo->prepare("
-                    SELECT borrow_id
-                    FROM borrow
-                    WHERE book_id = ?
-                    AND borrow_return_date IS NULL
-                    LIMIT 1
-                ");
-
-                $stmt->execute([$bookId]);
-                $bookBorrow = $stmt->fetch();
-
-                if ($bookBorrow) {
-
-                    setAlert(
-                        'This book cannot be borrowed because it has not been returned.'
-                    );
-
-                } else {
-
-                    $stmt = $pdo->prepare("
-                        INSERT INTO borrow (
-                            student_id,
-                            book_id
-                        )
-                        VALUES (?, ?)
-                    ");
-
-                    $stmt->execute([
-                        $studentId,
-                        $bookId
-                    ]);
-
-                    setAlert('Book borrowed successfully.');
-                }
-            }
-
-        } else {
-            setAlert('Please select a student and book.');
+            setAlert('Order created successfully.');
+        }else {
+            
+            setAlert('Please select a user and tanom.');
         }
 
-        redirectToSection('borrow');
+        redirectToSection('orders');      
     }
 }
 
