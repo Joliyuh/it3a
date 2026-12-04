@@ -32,15 +32,15 @@ function redirectToSection($section) {
 if ($section === 'users') {
 
     $stmt = $pdo->query("
-        SELECT *
-       user_id,
-       user_email,
-       user_username,
-       user_role,
-       user_created_at,
-       user_updated_at
-    FROM users
-    ORDER BY user_id DESC
+        SELECT
+            user_id,
+            user_email,
+            user_username,
+            user_role,
+            user_created_at,
+            user_updated_at
+        FROM users
+        ORDER BY user_id DESC
     ");
 
     $users = $stmt->fetchAll();
@@ -589,39 +589,41 @@ if ($section === 'orders' && $action === 'deliver') {
 
 
     <!-- =====================================
-         BOOKS SECTION
+         TANOM SECTION
     ====================================== -->
 
-    <?php if ($section === 'books'): ?>
+    <?php if ($section === 'tanom'): ?>
 
-        <h1>Books</h1>
+        <h1>Tanom</h1>
 
         <p>
-            <a href="index.php?section=books&action=create">
-                Add Book
+            <a href="index.php?section=tanom&action=create">
+                Add Tanom
             </a>
         </p>
 
         <?php if ($action === 'create'): ?>
 
-            <h2>Add Book</h2>
+            <h2>Add Tanom</h2>
 
             <form method="POST">
 
                 <p>
-                    <label>Title</label><br>
+                    <label>Tanom Name</label><br>
                     <input
                         type="text"
-                        name="book_title"
+                        name="tanom_name"
+                        maxlength="100"
                         required
                     >
                 </p>
 
                 <p>
-                    <label>Author</label><br>
+                    <label>Tanom Name</label><br>
                     <input
                         type="text"
-                        name="book_author"
+                        name="tanom_name"
+                        maxlength="100"
                         required
                     >
                 </p>
@@ -630,14 +632,15 @@ if ($section === 'orders' && $action === 'deliver') {
                     <label>Category</label><br>
                     <input
                         type="text"
-                        name="book_category"
+                        name="tanom_category"
+                        maxlength="50"
                         required
                     >
                 </p>
 
                 <button type="submit">Save</button>
 
-                <a href="index.php?section=books">
+                <a href="index.php?section=tanom">
                     Cancel
                 </a>
 
@@ -645,26 +648,17 @@ if ($section === 'orders' && $action === 'deliver') {
 
         <?php elseif ($action === 'update'): ?>
 
-            <h2>Update Book</h2>
+            <h2>Update Tanom</h2>
 
             <form method="POST">
 
                 <p>
-                    <label>Title</label><br>
+                    <label>Tanom Name</label><br>
                     <input
                         type="text"
-                        name="book_title"
-                        value="<?= htmlspecialchars($book['book_title']) ?>"
-                        required
-                    >
-                </p>
-
-                <p>
-                    <label>Author</label><br>
-                    <input
-                        type="text"
-                        name="book_author"
-                        value="<?= htmlspecialchars($book['book_author']) ?>"
+                        name="tanom_name"
+                        maxlength="100"
+                        value="<?= htmlspecialchars($tanom['tanom_name']) ?>"
                         required
                     >
                 </p>
@@ -673,15 +667,16 @@ if ($section === 'orders' && $action === 'deliver') {
                     <label>Category</label><br>
                     <input
                         type="text"
-                        name="book_category"
-                        value="<?= htmlspecialchars($book['book_category']) ?>"
+                        name="tanom_category"
+                        maxlength="50"
+                        value="<?= htmlspecialchars($tanomItem['tanom_category']) ?>"
                         required
                     >
                 </p>
 
                 <button type="submit">Update</button>
 
-                <a href="index.php?section=books">
+                <a href="index.php?section=tanom">
                     Cancel
                 </a>
 
@@ -693,10 +688,9 @@ if ($section === 'orders' && $action === 'deliver') {
 
                 <thead>
                     <tr>
-                        <th>Book ID</th>
-                        <th>Book Title</th>
-                        <th>Book Author</th>
-                        <th>Book Category</th>
+                        <th>Tanom ID</th>
+                        <th>Tanom Name</th>
+                        <th>Category</th>
                         <th>Created At</th>
                         <th>Actions</th>
                     </tr>
@@ -704,32 +698,28 @@ if ($section === 'orders' && $action === 'deliver') {
 
                 <tbody>
 
-                    <?php foreach ($books as $book): ?>
+                    <?php foreach ($tanomList as $t): ?>
 
                         <tr>
 
                             <td>
-                                <?= htmlspecialchars($book['book_id']) ?>
+                                <?= htmlspecialchars($t['tanom_id']) ?>
                             </td>
 
                             <td>
-                                <?= htmlspecialchars($book['book_title']) ?>
+                                <?= htmlspecialchars($t['tanom_name']) ?>
                             </td>
 
                             <td>
-                                <?= htmlspecialchars($book['book_author']) ?>
+                                <?= htmlspecialchars($t['tanom_category']) ?>
                             </td>
 
                             <td>
-                                <?= htmlspecialchars($book['book_category']) ?>
+                                <?= htmlspecialchars($t['tanom_created_at']) ?>
                             </td>
 
                             <td>
-                                <?= htmlspecialchars($book['book_created_at']) ?>
-                            </td>
-
-                            <td>
-                                <a href="index.php?section=books&action=update&id=<?= $book['book_id'] ?>">
+                                <a href="index.php?section=tanom&action=update&id=<?= $t['tanom_id'] ?>">
                                     Edit
                                 </a>
                             </td>
@@ -748,42 +738,39 @@ if ($section === 'orders' && $action === 'deliver') {
 
 
     <!-- =====================================
-         BORROW SECTION
+         ORDERS SECTION
     ====================================== -->
 
-    <?php if ($section === 'borrow'): ?>
+    <?php if ($section === 'orders'): ?>
 
-        <h1>Borrow</h1>
+        <h1>Orders</h1>
 
         <p>
-            <a href="index.php?section=borrow&action=create">
-                Borrow a Book
+            <a href="index.php?section=orders&action=create">
+                Create Order
             </a>
         </p>
 
         <?php if ($action === 'create'): ?>
 
-            <h3>Borrow a Book</h3>
+            <h3>Create Order</h3>
 
             <form method="POST">
 
                 <p>
-                    <label>Student:</label><br>
+                    <label>User:</label><br>
 
-                    <select name="student_id" required>
+                    <select name="user_id" required>
 
                         <option value="">
-                            -- Select Student --
+                            -- Select User --
                         </option>
 
-                        <?php foreach ($students as $student): ?>
+                        <?php foreach ($users as $u): ?>
 
-                            <option value="<?= $student['student_id'] ?>">
+                            <option value="<?= (int) $u['user_id'] ?>">
 
-                                <?= htmlspecialchars(
-                                    $student['student_first_name'] . ' ' .
-                                    $student['student_last_name']
-                                ) ?>
+                                <?= htmlspecialchars($u['user_username'] . ' (' . $u['user_email'] . ')') ?>
 
                             </option>
 
@@ -793,22 +780,19 @@ if ($section === 'orders' && $action === 'deliver') {
                 </p>
 
                 <p>
-                    <label>Book:</label><br>
+                    <label>Tanom:</label><br>
 
-                    <select name="book_id" required>
+                    <select name="tanom_id" required>
 
                         <option value="">
-                            -- Select Book --
+                            -- Select Tanom --
                         </option>
 
-                        <?php foreach ($books as $book): ?>
+                        <?php foreach ($tanoms as $t): ?>
 
-                            <option value="<?= $book['book_id'] ?>">
+                            <option value="<?= (int) $t['tanom_id'] ?>">
 
-                                <?= htmlspecialchars(
-                                    $book['book_title'] . ' - ' .
-                                    $book['book_author']
-                                ) ?>
+                                 <?= htmlspecialchars($t['tanom_name'] . ' - ' . $t['tanom_category']) ?>
 
                             </option>
 
@@ -818,10 +802,10 @@ if ($section === 'orders' && $action === 'deliver') {
                 </p>
 
                 <button type="submit">
-                    Borrow
+                    Place Order
                 </button>
 
-                <a href="index.php?section=borrow">
+                <a href="index.php?section=orders">
                     Cancel
                 </a>
 
@@ -830,18 +814,18 @@ if ($section === 'orders' && $action === 'deliver') {
         <?php endif; ?>
 
 
-        <h2>Borrow Records</h2>
+        <h2>Orders Records</h2>
 
         <table border="1" cellpadding="5">
 
             <thead>
                 <tr>
-                    <th>Borrow ID</th>
-                    <th>Student Name</th>
-                    <th>Book Title</th>
-                    <th>Book Author</th>
-                    <th>Created At</th>
-                    <th>Returned At</th>
+                    <th>Order ID</th>
+                    <th>Customer</th>
+                    <th>Tanom Name</th>
+                    <th>Category</th>
+                    <th>Order Date</th>
+                    <th>Delivery Date</th>
                     <th>Status</th>
                     <th>Actions</th>
                 </tr>
@@ -849,42 +833,39 @@ if ($section === 'orders' && $action === 'deliver') {
 
             <tbody>
 
-                <?php foreach ($borrows as $borrow): ?>
+                <?php foreach ($orders as $order): ?>
 
                     <tr>
 
                         <td>
-                            <?= htmlspecialchars($borrow['borrow_id']) ?>
+                            <?= htmlspecialchars($order['order_id']) ?>
                         </td>
 
                         <td>
-                            <?= htmlspecialchars(
-                                $borrow['student_first_name'] . ' ' .
-                                $borrow['student_last_name']
-                            ) ?>
+                            <?= htmlspecialchars($order['user_username']) ?>
                         </td>
 
                         <td>
-                            <?= htmlspecialchars($borrow['book_title']) ?>
+                            <?= htmlspecialchars($order['tanom_name']) ?>
                         </td>
 
                         <td>
-                            <?= htmlspecialchars($borrow['book_author']) ?>
+                            <?= htmlspecialchars($order['tanom_category']) ?>
                         </td>
 
                         <td>
-                            <?= htmlspecialchars($borrow['borrow_date']) ?>
+                            <?= htmlspecialchars($order['order_date']) ?>
                         </td>
 
                         <td>
 
-                            <?php if ($borrow['borrow_return_date'] === null): ?>
+                            <?php if ($order['delivery_date'] === null): ?>
 
-                                Not Returned
+                                Not Delivered
 
                             <?php else: ?>
 
-                                <?= htmlspecialchars($borrow['borrow_return_date']) ?>
+                                <?= htmlspecialchars($order['delivery_date']) ?>
 
                             <?php endif; ?>
 
@@ -892,13 +873,13 @@ if ($section === 'orders' && $action === 'deliver') {
 
                         <td>
 
-                            <?php if ($borrow['borrow_return_date']): ?>
+                            <?php if ($order['delivery_date']): ?>
 
-                                Returned
+                                Delivered
 
                             <?php else: ?>
 
-                                Borrowed
+                                Pending
 
                             <?php endif; ?>
 
@@ -906,22 +887,22 @@ if ($section === 'orders' && $action === 'deliver') {
 
                         <td>
 
-                            <?php if (!$borrow['borrow_return_date']): ?>
+                            <?php if (!$order['delivery_date']): ?>
 
                                 <form
                                     method="POST"
-                                    action="index.php?section=borrow&action=return"
-                                    onsubmit="return confirm('Mark this book as returned?');"
+                                    action="index.php?section=order&action=deliver"
+                                    onsubmit="return confirm('Mark this order as delivered?');"
                                 >
 
                                     <input
                                         type="hidden"
                                         name="id"
-                                        value="<?= (int) $borrow['borrow_id'] ?>"
+                                        value="<?= (int) $order['order_id'] ?>"
                                     >
 
                                     <button type="submit">
-                                        Return
+                                        Mark as Delivered
                                     </button>
 
                                 </form>
