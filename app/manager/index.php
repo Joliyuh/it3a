@@ -177,46 +177,45 @@ if ($section === 'users' && $action === 'update') {
 // TANOM
 // =====================================
 
-// Fetch Books
-if ($section === 'books') {
+// Fetch Tanom
+if ($section === 'tanom') {
 
     $stmt = $pdo->query("
         SELECT *
-        FROM books
-        ORDER BY book_id DESC
+        FROM tanom
+        ORDER BY tanom_id DESC
     ");
 
-    $books = $stmt->fetchAll();
+    $tanomList = $stmt->fetchAll();
 }
 
-// Create Book
-if ($section === 'books' && $action === 'create') {
+// Create Tanom
+if ($section === 'tanom' && $action === 'create') {
 
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
-        $title = trim($_POST['book_title'] ?? '');
-        $author = trim($_POST['book_author'] ?? '');
-        $category = trim($_POST['book_category'] ?? '');
-
-        if ($title !== '' && $author !== '' && $category !== '') {
+        $tanomName = trim($_POST['tanom_name'] ?? '');
+        $tanomCategory = trim($_POST['tanom_category'] ?? '');
+        
+        if ($tanomName !== '' && $tanomCategory !== '') {
 
             $stmt = $pdo->prepare("
-                INSERT INTO books (
-                    book_title,
-                    book_author,
-                    book_category
+                INSERT INTO tanom (
+                    tanom_name,
+                    tanom_category
                 )
-                VALUES (?, ?, ?)
+                VALUES (?, ?)
             ");
 
             $stmt->execute([
-                $title,
-                $author,
-                $category
+                $tanomName,
+                $tanomCategory
             ]);
 
-            setAlert('Book Saved Successfully');
-            redirectToSection('books');
+            setAlert('Tanom Saved Successfully');
+            redirectToSection('tanom');
+        } else {
+            setAlert('Please fill in tanom name and category.');
         }
     }
 }
