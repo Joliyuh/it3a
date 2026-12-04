@@ -305,7 +305,7 @@ if ($section === 'orders') {
             o.order_date,
             o.delivery_date,
             u.user_username,
-            u.user_email
+            u.user_email,
             t.tanom_name,
             t.tanom_category
         FROM orders o
