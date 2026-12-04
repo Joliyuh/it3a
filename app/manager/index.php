@@ -220,51 +220,50 @@ if ($section === 'tanom' && $action === 'create') {
     }
 }
 
-// Update Book
-if ($section === 'books' && $action === 'update') {
+// Update Tanom
+if ($section === 'tanom' && $action === 'update') {
 
-    $bookId = (int) ($_GET['id'] ?? 0);
+    $tanomId = (int) ($_GET['id'] ?? 0);
 
     $stmt = $pdo->prepare("
         SELECT *
-        FROM books
-        WHERE book_id = ?
+        FROM tanom
+        WHERE tanom_id = ?
     ");
 
-    $stmt->execute([$bookId]);
-    $book = $stmt->fetch();
+    $stmt->execute([$tanomId]);
+    $tanom = $stmt->fetch();
 
-    if (!$book) {
-        setAlert('Book not found.');
-        redirectToSection('books');
+    if (!$tanomItem) {
+        setAlert('Tanom not found.');
+        redirectToSection('tanom');
     }
 
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
-        $title = trim($_POST['book_title'] ?? '');
-        $author = trim($_POST['book_author'] ?? '');
-        $category = trim($_POST['book_category'] ?? '');
-
-        if ($title !== '' && $author !== '' && $category !== '') {
+        $tanomName = trim($_POST['tanom_name'] ?? '');
+        $tanomCategory = trim($_POST['tanom_category'] ?? '');
+        
+        if ($tanomName !== '' && $tanomCategory !== '') {
 
             $stmt = $pdo->prepare("
-                UPDATE books
+                UPDATE tanom
                 SET
-                    book_title = ?,
-                    book_author = ?,
-                    book_category = ?
-                WHERE book_id = ?
+                    tanom_name = ?,
+                    tanom_category = ?
+                WHERE tanom_id = ?
             ");
 
             $stmt->execute([
-                $title,
-                $author,
-                $category,
-                $bookId
+                $tanomName,
+                $tanomCategory,
+                $tanomId
             ]);
 
-            setAlert('Book Updated Successfully');
-            redirectToSection('books');
+            setAlert('Tanom Updated Successfully');
+            redirectToSection('tanom');
+        } else{
+            setAlert('Please fill in tanom name and category.');
         }
     }
 }
