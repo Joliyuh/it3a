@@ -350,29 +350,29 @@ if ($section === 'orders' && $action === 'create') {
     }
 }
 
-// Return Book
-if ($section === 'borrow' && $action === 'return') {
+// Mark Order as Delivered
+if ($section === 'orders' && $action === 'deliver') {
 
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
-        $borrowId = (int) ($_POST['id'] ?? 0);
+        $orderId = (int) ($_POST['id'] ?? 0);
 
         $stmt = $pdo->prepare("
-            UPDATE borrow
-            SET borrow_return_date = CURRENT_TIMESTAMP
-            WHERE borrow_id = ?
-            AND borrow_return_date IS NULL
+            UPDATE orders
+            SET delivery_date = CURRENT_TIMESTAMP
+            WHERE order_id = ?
+            AND delivery_date IS NULL
         ");
 
-        $stmt->execute([$borrowId]);
+        $stmt->execute([$orderId]);
 
         if ($stmt->rowCount() > 0) {
-            setAlert('Book returned successfully.');
+            setAlert('Order marked as delivered successfully.');
         } else {
-            setAlert('Borrow record not found or already returned.');
+            setAlert('Order not found or already delivered.');
         }
 
-        redirectToSection('borrow');
+        redirectToSection('orders');
     }
 }
 ?>
@@ -383,7 +383,7 @@ if ($section === 'borrow' && $action === 'return') {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Manager - Library System</title>
+    <title>Manager - Tanom ni mama</title>
 </head>
 
 <body>
@@ -396,41 +396,42 @@ if ($section === 'borrow' && $action === 'return') {
 
     <hr>
 
-    <h2>Simple Library System</h2>
+    <h2>Tanom ni mama</h2>
 
     <nav>
-        <a href="index.php?section=students">Students</a> |
-        <a href="index.php?section=books">Books</a> |
-        <a href="index.php?section=borrow">Borrow</a>
+        <a href="index.php?section=users">Users</a> |
+        <a href="index.php?section=tanom">Tanom</a> |
+        <a href="index.php?section=orders">Orders</a>
     </nav>
 
     <hr>
 
     <!-- =====================================
-         STUDENTS SECTION
+         USERS SECTION
     ====================================== -->
 
-    <?php if ($section === 'students'): ?>
+    <?php if ($section === 'users'): ?>
 
-        <h1>Students</h1>
+        <h1>Users</h1>
 
         <p>
-            <a href="index.php?section=students&action=create">
-                Add Student
+            <a href="index.php?section=users&action=create">
+                Add User
             </a>
         </p>
 
         <?php if ($action === 'create'): ?>
 
-            <h2>Add Student</h2>
+            <h2>Add User</h2>
 
             <form method="POST">
 
                 <p>
-                    <label>First Name</label><br>
+                    <label>Email</label><br>
                     <input
-                        type="text"
-                        name="student_first_name"
+                        type="email"
+                        name="user_email"
+                        maxlength="50"
                         required
                     >
                 </p>
@@ -439,23 +440,32 @@ if ($section === 'borrow' && $action === 'return') {
                     <label>Last Name</label><br>
                     <input
                         type="text"
-                        name="student_last_name"
+                        name="user_username"
+                        maxlength="50"
                         required
                     >
                 </p>
 
                 <p>
-                    <label>Course</label><br>
+                    <label>Password</label><br>
                     <input
-                        type="text"
-                        name="student_course"
+                        type="password"
+                        name="user_password"
                         required
                     >
                 </p>
 
+                <p>
+                    <label>Role</label><br>
+                    <select name="user_role" required>
+                        <option value="user">User</option>
+                        <option value="manager">Manager</option>
+                    </select>
+                </p>
+
                 <button type="submit">Save</button>
 
-                <a href="index.php?section=students">
+                <a href="index.php?section=users">
                     Cancel
                 </a>
 
@@ -463,38 +473,46 @@ if ($section === 'borrow' && $action === 'return') {
 
         <?php elseif ($action === 'update'): ?>
 
-            <h2>Update Student</h2>
+            <h2>Update User</h2>
 
             <form method="POST">
 
                 <p>
-                    <label>First Name</label><br>
+                    <label>Email</label><br>
                     <input
-                        type="text"
-                        name="student_first_name"
-                        value="<?= htmlspecialchars($student['student_first_name']) ?>"
+                        type="email"
+                        name="user_email"
+                        maxlength="50"
+                        value="<?= htmlspecialchars($user['user_email']) ?>"
                         required
                     >
                 </p>
 
                 <p>
-                    <label>Last Name</label><br>
+                    <label>Username</label><br>
                     <input
                         type="text"
-                        name="student_last_name"
-                        value="<?= htmlspecialchars($student['student_last_name']) ?>"
+                        name="user_username"
+                        maxlength="50"
+                        value="<?= htmlspecialchars($user['user_username']) ?>"
                         required
                     >
                 </p>
 
                 <p>
-                    <label>Course</label><br>
+                    <label>New Password (leave blank to keep current)</label><br>
                     <input
-                        type="text"
-                        name="student_course"
-                        value="<?= htmlspecialchars($student['student_course']) ?>"
-                        required
+                        type="password"
+                        name="user_password"
                     >
+                </p>
+
+                <p>
+                    <label>Role</label><br>
+                    <select name="user_role" required>
+                        <option value="user" <?= $user['user_role'] === 'user' ? 'selected' : '' ?>>User</option>
+                        <option value="manager" <?= $user['user_role'] === 'manager' ? 'selected' : '' ?>>Manager</option>
+                    </select>
                 </p>
 
                 <button type="submit">Update</button>
@@ -511,43 +529,48 @@ if ($section === 'borrow' && $action === 'return') {
 
                 <thead>
                     <tr>
-                        <th>Student ID</th>
-                        <th>First Name</th>
-                        <th>Last Name</th>
-                        <th>Course</th>
+                        <th>User ID</th>
+                        <th>Email</th>
+                        <th>Username</th>
+                        <th>Role</th>
                         <th>Created At</th>
+                        <th>Updated At</th>
                         <th>Actions</th>
                     </tr>
                 </thead>
 
                 <tbody>
 
-                    <?php foreach ($students as $student): ?>
+                    <?php foreach ($users as $u): ?>
 
                         <tr>
 
                             <td>
-                                <?= htmlspecialchars($student['student_id']) ?>
+                                <?= htmlspecialchars($u['user_id']) ?>
                             </td>
 
                             <td>
-                                <?= htmlspecialchars($student['student_first_name']) ?>
+                                <?= htmlspecialchars($u['user_email']) ?>
                             </td>
 
                             <td>
-                                <?= htmlspecialchars($student['student_last_name']) ?>
+                                <?= htmlspecialchars($u['user_username']) ?>
                             </td>
 
                             <td>
-                                <?= htmlspecialchars($student['student_course']) ?>
+                                <?= htmlspecialchars($u['user_role']) ?>
                             </td>
 
                             <td>
-                                <?= htmlspecialchars($student['student_created_at_']) ?>
+                                <?= htmlspecialchars($u['user_created_at']) ?>
                             </td>
 
                             <td>
-                                <a href="index.php?section=students&action=update&id=<?= $student['student_id'] ?>">
+                                <?= htmlspecialchars($u['user_updated_at']) ?>
+                            </td>
+
+                            <td>
+                                <a href="index.php?section=users&action=update&id=<?= $u['user_id'] ?>">
                                     Edit
                                 </a>
                             </td>
