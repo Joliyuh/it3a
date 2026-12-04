@@ -5,12 +5,12 @@ require '../../config/config.php';
 requireRole('manager');
 
 // Current section and action
-$section = $_GET['section'] ?? 'students';
+$section = $_GET['section'] ?? 'users';
 $action = $_GET['action'] ?? '';
 
 // Allowed sections
-if (!in_array($section, ['students', 'books', 'borrow'], true)) {
-    $section = 'students';
+if (!in_array($section, ['users', 'tanom', 'orders'], true)) {
+    $section = 'users';
 }
 
 // Alert helper
@@ -25,104 +25,156 @@ function redirectToSection($section) {
 }
 
 // =====================================
-// STUDENTS
+// USERS
 // =====================================
 
-// Fetch Students
-if ($section === 'students') {
+// Fetch Users
+if ($section === 'users') {
 
     $stmt = $pdo->query("
         SELECT *
-        FROM students
-        ORDER BY student_id DESC
+       user_id,
+       user_email,
+       user_username,
+       user_role,
+       user_created_at,
+       user_updated_at
+    FROM users
+    ORDER BY user_id DESC
     ");
 
-    $students = $stmt->fetchAll();
+    $users = $stmt->fetchAll();
 }
 
-// Create Student
-if ($section === 'students' && $action === 'create') {
+// Create User
+if ($section === 'users' && $action === 'create') {
 
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
-        $firstName = trim($_POST['student_first_name'] ?? '');
-        $lastName = trim($_POST['student_last_name'] ?? '');
-        $course = trim($_POST['student_course'] ?? '');
+        $email = trim($_POST['user_email'] ?? '');
+        $username = trim($_POST['user_username'] ?? '');
+        $password = $_POST['user_password'] ?? '';
+        $role = $_POST['user_role'] ?? 'user';
 
-        if ($firstName !== '' && $lastName !== '' && $course !== '') {
+        if (!in_array($role, ['manager', 'user'], true)) {
+            $role = 'user';
+        }
+
+        if ($email !== '' && $username !== '' && $password !== '') {
+
+            $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
 
             $stmt = $pdo->prepare("
-                INSERT INTO students (
-                    student_first_name,
-                    student_last_name,
-                    student_course
+                INSERT INTO users (
+                    user_email,
+                    user_username,
+                    user_password,
+                    user_role
                 )
-                VALUES (?, ?, ?)
+                VALUES (?, ?, ?, ?)
             ");
 
             $stmt->execute([
-                $firstName,
-                $lastName,
-                $course
+                $email,
+                $username,
+                $hashedPassword,
+                $role
             ]);
 
-            setAlert('Student Saved Successfully');
-            redirectToSection('students');
+            setAlert('User Saved Successfully');
+            redirectToSection('users');
+        } else {
+            setAlert('Please fill in email, username, and password.');
         }
     }
 }
 
-// Update Student
-if ($section === 'students' && $action === 'update') {
 
-    $studentId = (int) ($_GET['id'] ?? 0);
+// Update User
+if ($section === 'users' && $action === 'update') {
+
+    $userId = (int) ($_GET['id'] ?? 0);
 
     $stmt = $pdo->prepare("
-        SELECT *
-        FROM students
-        WHERE student_id = ?
+        SELECT 
+            user_id,
+            user_email,
+            user_username,
+            user_role,
+        FROM users
+        WHERE user_id = ?
     ");
 
-    $stmt->execute([$studentId]);
-    $student = $stmt->fetch();
+    $stmt->execute([$userId]);
+    $user = $stmt->fetch();
 
-    if (!$student) {
-        setAlert('Student not found.');
-        redirectToSection('students');
+    if (!$user) {
+        setAlert('User not found.');
+        redirectToSection('users');
     }
 
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
-        $firstName = trim($_POST['student_first_name'] ?? '');
-        $lastName = trim($_POST['student_last_name'] ?? '');
-        $course = trim($_POST['student_course'] ?? '');
+        $email = trim($_POST['user_email'] ?? '');
+        $username = trim($_POST['user_username'] ?? '');
+        $lastName = trim($_POST['user_password'] ?? '');
+        $course = trim($_POST['user_role'] ?? 'user');
 
-        if ($firstName !== '' && $lastName !== '' && $course !== '') {
+        if (!in_array($role, ['manager', 'user'], true)) {
+            $role = 'user';
+        }
+
+        if ($email !== '' && $username !== '') {
+
+            if ($password !== '' && $username !== '') {
+                $hashedpassword = password_hash($password, PASSWORD_DEFAULT);
 
             $stmt = $pdo->prepare("
-                UPDATE students
+                UPDATE users
                 SET
-                    student_first_name = ?,
-                    student_last_name = ?,
-                    student_course = ?
-                WHERE student_id = ?
+                    user_email = ?,
+                    user_username = ?,
+                    user_password = ?,
+                    user_role = ?
+                WHERE user_id = ?
             ");
 
             $stmt->execute([
-                $firstName,
-                $lastName,
-                $course,
-                $studentId
+                $email,
+                $username,
+                $hashedpassword,
+                $role,
+                $userId
             ]);
-
-            setAlert('Student Updated Successfully');
-            redirectToSection('students');
+        }else{
+            $stmt = $pdo->prepare("
+                UPDATE users
+                SET 
+                    user_email = ?,
+                    user_username = ?,
+                    user_role = ?
+                WHERE user_id = ?
+                
+         ");
+         $stmt->execute([
+            $email,
+            $username,
+            $role,
+            $userId
+        ]);
         }
+
+            setAlert('User Updated Successfully');
+            redirectToSection('users');
+    }else{
+        setAlert('Please fill in email and username.');
+    }
+        
     }
 }
 
 // =====================================
-// BOOKS
+// TANOM
 // =====================================
 
 // Fetch Books
