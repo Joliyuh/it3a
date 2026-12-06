@@ -1,39 +1,45 @@
+
 <?php
+
 session_start();
 
+// Include required functions
 require_once(__DIR__ . '/../functions/activity.php');
 require_once(__DIR__ . '/../functions/auth.php');
 require_once(__DIR__ . '/../functions/redirect.php');
 require_once(__DIR__ . '/../functions/session.php');
+require_once(__DIR__ . '/../functions/csrf.php');
 
+// Application URL
+define('BASE_URL', 'http://localhost/it3a');
 
-//define('', '');
+// Database Configuration
+define('DB_HOST', 'localhost');
+define('DB_NAME', 'bulaknimama');
+define('DB_USER', 'root');
+define('DB_PASS', '');
 
-define('BASE_URL','http://localhost/it3a');
+// Database Connection
+try {
 
-define('DB_HOST','localhost');
-define('DB_NAME','bulaknimama');
-define('DB_USER','root');
-define('DB_PASS','');
-
-$user_id = "root" ?? null;
-$user_email = "root" ?? null;
-
-
-try{
     $pdo = new PDO(
-        'mysql:host='.DB_HOST.';dbname='.DB_NAME,
+        'mysql:host=' . DB_HOST .
+        ';dbname=' . DB_NAME .
+        ';charset=utf8mb4',
         DB_USER,
         DB_PASS,
-        [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]
+        [
+            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC
+        ]
     );
-    //echo ("Connection Successful");
-    // echo ($user_id , $user_email , 'connect_db', 'success');
-    // logActivity($pdo,$user_id,$user_email,'connect_db', 'success');
 
-}catch(PDOException $e){
-    die("Connection failed: " . $e->getMessage());
+} catch (PDOException $e) {
+
+    error_log("Database Connection Error: " . $e->getMessage());
+
+    die("Unable to connect to the database.");
+
 }
-
 
 ?>

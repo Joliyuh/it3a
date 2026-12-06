@@ -1,3 +1,4 @@
+
 <?php
 require '../../config/config.php';
 
@@ -5,12 +6,12 @@ require '../../config/config.php';
 requireRole('manager');
 
 // Current section and action
-$section = $_GET['section'] ?? 'students';
+$section = $_GET['section'] ?? 'users';
 $action = $_GET['action'] ?? '';
 
 // Allowed sections
-if (!in_array($section, ['students', 'books', 'borrow'], true)) {
-    $section = 'students';
+if (!in_array($section, ['users', 'tanom', 'orders'], true)) {
+    $section = 'users';
 }
 
 // Alert helper
@@ -25,346 +26,348 @@ function redirectToSection($section) {
 }
 
 // =====================================
-// STUDENTS
+// USERS
 // =====================================
 
-// Fetch Students
-if ($section === 'students') {
+// Fetch Users
+if ($section === 'users') {
 
     $stmt = $pdo->query("
-        SELECT *
-        FROM students
-        ORDER BY student_id DESC
+        SELECT
+            user_id,
+            user_email,
+            user_username,
+            user_role,
+            user_created_at,
+            user_updated_at
+        FROM users
+        ORDER BY user_id DESC
     ");
 
-    $students = $stmt->fetchAll();
+    $users = $stmt->fetchAll();
 }
 
-// Create Student
-if ($section === 'students' && $action === 'create') {
+// Update User
+if ($section === 'users' && $action === 'update') {
 
-    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-
-        $firstName = trim($_POST['student_first_name'] ?? '');
-        $lastName = trim($_POST['student_last_name'] ?? '');
-        $course = trim($_POST['student_course'] ?? '');
-
-        if ($firstName !== '' && $lastName !== '' && $course !== '') {
-
-            $stmt = $pdo->prepare("
-                INSERT INTO students (
-                    student_first_name,
-                    student_last_name,
-                    student_course
-                )
-                VALUES (?, ?, ?)
-            ");
-
-            $stmt->execute([
-                $firstName,
-                $lastName,
-                $course
-            ]);
-
-            setAlert('Student Saved Successfully');
-            redirectToSection('students');
-        }
-    }
-}
-
-// Update Student
-if ($section === 'students' && $action === 'update') {
-
-    $studentId = (int) ($_GET['id'] ?? 0);
+    $userId = (int) ($_GET['id'] ?? 0);
 
     $stmt = $pdo->prepare("
-        SELECT *
-        FROM students
-        WHERE student_id = ?
-    ");
-
-    $stmt->execute([$studentId]);
-    $student = $stmt->fetch();
-
-    if (!$student) {
-        setAlert('Student not found.');
-        redirectToSection('students');
-    }
-
-    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-
-        $firstName = trim($_POST['student_first_name'] ?? '');
-        $lastName = trim($_POST['student_last_name'] ?? '');
-        $course = trim($_POST['student_course'] ?? '');
-
-        if ($firstName !== '' && $lastName !== '' && $course !== '') {
-
-            $stmt = $pdo->prepare("
-                UPDATE students
-                SET
-                    student_first_name = ?,
-                    student_last_name = ?,
-                    student_course = ?
-                WHERE student_id = ?
-            ");
-
-            $stmt->execute([
-                $firstName,
-                $lastName,
-                $course,
-                $studentId
-            ]);
-
-            setAlert('Student Updated Successfully');
-            redirectToSection('students');
-        }
-    }
-}
-
-// =====================================
-// BOOKS
-// =====================================
-
-// Fetch Books
-if ($section === 'books') {
-
-    $stmt = $pdo->query("
-        SELECT *
-        FROM books
-        ORDER BY book_id DESC
-    ");
-
-    $books = $stmt->fetchAll();
-}
-
-// Create Book
-if ($section === 'books' && $action === 'create') {
-
-    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-
-        $title = trim($_POST['book_title'] ?? '');
-        $author = trim($_POST['book_author'] ?? '');
-        $category = trim($_POST['book_category'] ?? '');
-
-        if ($title !== '' && $author !== '' && $category !== '') {
-
-            $stmt = $pdo->prepare("
-                INSERT INTO books (
-                    book_title,
-                    book_author,
-                    book_category
-                )
-                VALUES (?, ?, ?)
-            ");
-
-            $stmt->execute([
-                $title,
-                $author,
-                $category
-            ]);
-
-            setAlert('Book Saved Successfully');
-            redirectToSection('books');
-        }
-    }
-}
-
-// Update Book
-if ($section === 'books' && $action === 'update') {
-
-    $bookId = (int) ($_GET['id'] ?? 0);
-
-    $stmt = $pdo->prepare("
-        SELECT *
-        FROM books
-        WHERE book_id = ?
-    ");
-
-    $stmt->execute([$bookId]);
-    $book = $stmt->fetch();
-
-    if (!$book) {
-        setAlert('Book not found.');
-        redirectToSection('books');
-    }
-
-    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-
-        $title = trim($_POST['book_title'] ?? '');
-        $author = trim($_POST['book_author'] ?? '');
-        $category = trim($_POST['book_category'] ?? '');
-
-        if ($title !== '' && $author !== '' && $category !== '') {
-
-            $stmt = $pdo->prepare("
-                UPDATE books
-                SET
-                    book_title = ?,
-                    book_author = ?,
-                    book_category = ?
-                WHERE book_id = ?
-            ");
-
-            $stmt->execute([
-                $title,
-                $author,
-                $category,
-                $bookId
-            ]);
-
-            setAlert('Book Updated Successfully');
-            redirectToSection('books');
-        }
-    }
-}
-
-// =====================================
-// BORROW RECORDS
-// =====================================
-
-if ($section === 'borrow') {
-
-    // Fetch Students
-    $stmt = $pdo->query("
         SELECT
-            student_id,
-            student_first_name,
-            student_last_name
-        FROM students
-        ORDER BY student_last_name, student_first_name
+            user_id,
+            user_email,
+            user_username,
+            user_role
+        FROM users
+        WHERE user_id = ?
     ");
 
-    $students = $stmt->fetchAll();
+    $stmt->execute([$userId]);
+    $user = $stmt->fetch();
 
-    // Fetch Books
-    $stmt = $pdo->query("
-        SELECT
-            book_id,
-            book_title,
-            book_author
-        FROM books
-        ORDER BY book_title
-    ");
-
-    $books = $stmt->fetchAll();
-
-    // Fetch Borrow Records
-    $stmt = $pdo->query("
-        SELECT
-            b.borrow_id,
-            b.borrow_date,
-            b.borrow_return_date,
-            s.student_first_name,
-            s.student_last_name,
-            bk.book_title,
-            bk.book_author
-        FROM borrow b
-        JOIN students s ON b.student_id = s.student_id
-        JOIN books bk ON b.book_id = bk.book_id
-        ORDER BY b.borrow_id DESC
-    ");
-
-    $borrows = $stmt->fetchAll();
-}
-
-// Borrow Book
-if ($section === 'borrow' && $action === 'create') {
+    if (!$user) {
+        setAlert('User not found.');
+        redirectToSection('users');
+    }
 
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
-        $studentId = (int) ($_POST['student_id'] ?? 0);
-        $bookId = (int) ($_POST['book_id'] ?? 0);
+        requireCsrfToken();
 
-        if ($studentId > 0 && $bookId > 0) {
+        $email = trim($_POST['user_email'] ?? '');
+        $username = trim($_POST['user_username'] ?? '');
+        $password = $_POST['user_password'] ?? '';
+        $role = $_POST['user_role'] ?? 'user';
 
-            // Check Student Borrow Status
-            $stmt = $pdo->prepare("
-                SELECT borrow_id
-                FROM borrow
-                WHERE student_id = ?
-                AND borrow_return_date IS NULL
-                LIMIT 1
-            ");
+        if (!in_array($role, ['manager', 'user'], true)) {
+            $role = 'user';
+        }
 
-            $stmt->execute([$studentId]);
-            $studentBorrow = $stmt->fetch();
+        if ($email !== '' && $username !== '') {
 
-            if ($studentBorrow) {
+            if ($password !== '') {
 
-                setAlert(
-                    'This student cannot borrow another book because a previous book has not been returned yet.'
-                );
+                $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
+
+                $stmt = $pdo->prepare("
+                    UPDATE users
+                    SET
+                        user_email = ?,
+                        user_username = ?,
+                        user_password = ?,
+                        user_role = ?
+                    WHERE user_id = ?
+                ");
+
+                $stmt->execute([
+                    $email,
+                    $username,
+                    $hashedPassword,
+                    $role,
+                    $userId
+                ]);
 
             } else {
 
-                // Check Book Availability
                 $stmt = $pdo->prepare("
-                    SELECT borrow_id
-                    FROM borrow
-                    WHERE book_id = ?
-                    AND borrow_return_date IS NULL
-                    LIMIT 1
+                    UPDATE users
+                    SET
+                        user_email = ?,
+                        user_username = ?,
+                        user_role = ?
+                    WHERE user_id = ?
                 ");
 
-                $stmt->execute([$bookId]);
-                $bookBorrow = $stmt->fetch();
-
-                if ($bookBorrow) {
-
-                    setAlert(
-                        'This book cannot be borrowed because it has not been returned.'
-                    );
-
-                } else {
-
-                    $stmt = $pdo->prepare("
-                        INSERT INTO borrow (
-                            student_id,
-                            book_id
-                        )
-                        VALUES (?, ?)
-                    ");
-
-                    $stmt->execute([
-                        $studentId,
-                        $bookId
-                    ]);
-
-                    setAlert('Book borrowed successfully.');
-                }
+                $stmt->execute([
+                    $email,
+                    $username,
+                    $role,
+                    $userId
+                ]);
             }
 
-        } else {
-            setAlert('Please select a student and book.');
-        }
+            setAlert('User Updated Successfully');
+            redirectToSection('users');
 
-        redirectToSection('borrow');
+        } else {
+            setAlert('Please fill in email and username.');
+        }
     }
 }
 
-// Return Book
-if ($section === 'borrow' && $action === 'return') {
+// =====================================
+// TANOM
+// =====================================
+
+// Fetch Tanom
+if ($section === 'tanom') {
+
+    $stmt = $pdo->query("
+        SELECT *
+        FROM tanom
+        ORDER BY tanom_id DESC
+    ");
+
+    $tanomList = $stmt->fetchAll();
+}
+
+// Create Tanom
+if ($section === 'tanom' && $action === 'create') {
 
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
-        $borrowId = (int) ($_POST['id'] ?? 0);
+        requireCsrfToken();
 
-        $stmt = $pdo->prepare("
-            UPDATE borrow
-            SET borrow_return_date = CURRENT_TIMESTAMP
-            WHERE borrow_id = ?
-            AND borrow_return_date IS NULL
-        ");
+        $tanomName = trim($_POST['tanom_name'] ?? '');
+        $tanomCategory = trim($_POST['tanom_category'] ?? '');
 
-        $stmt->execute([$borrowId]);
+        if ($tanomName !== '' && $tanomCategory !== '') {
 
-        if ($stmt->rowCount() > 0) {
-            setAlert('Book returned successfully.');
+            $stmt = $pdo->prepare("
+                INSERT INTO tanom (
+                    tanom_name,
+                    tanom_category
+                )
+                VALUES (?, ?)
+            ");
+
+            $stmt->execute([
+                $tanomName,
+                $tanomCategory
+            ]);
+
+            setAlert('Tanom Saved Successfully');
+            redirectToSection('tanom');
+
         } else {
-            setAlert('Borrow record not found or already returned.');
+            setAlert('Please fill in tanom name and category.');
+        }
+    }
+}
+
+// Update Tanom
+if ($section === 'tanom' && $action === 'update') {
+
+    $tanomId = (int) ($_GET['id'] ?? 0);
+
+    $stmt = $pdo->prepare("
+        SELECT *
+        FROM tanom
+        WHERE tanom_id = ?
+    ");
+
+    $stmt->execute([$tanomId]);
+    $tanom = $stmt->fetch();
+
+    if (!$tanom) {
+        setAlert('Tanom not found.');
+        redirectToSection('tanom');
+    }
+
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+
+        requireCsrfToken();
+
+        $tanomName = trim($_POST['tanom_name'] ?? '');
+        $tanomCategory = trim($_POST['tanom_category'] ?? '');
+
+        if ($tanomName !== '' && $tanomCategory !== '') {
+
+            $stmt = $pdo->prepare("
+                UPDATE tanom
+                SET
+                    tanom_name = ?,
+                    tanom_category = ?
+                WHERE tanom_id = ?
+            ");
+
+            $stmt->execute([
+                $tanomName,
+                $tanomCategory,
+                $tanomId
+            ]);
+
+            setAlert('Tanom Updated Successfully');
+            redirectToSection('tanom');
+
+        } else {
+            setAlert('Please fill in tanom name and category.');
+        }
+    }
+}
+
+// =====================================
+// ORDERS
+// =====================================
+
+if ($section === 'orders') {
+
+    // Fetch Users for dropdown
+    $stmt = $pdo->query("
+        SELECT
+            user_id,
+            user_username,
+            user_email
+        FROM users
+        ORDER BY user_username, user_email
+    ");
+
+    $users = $stmt->fetchAll();
+
+    // Fetch Tanom for dropdown
+    $stmt = $pdo->query("
+        SELECT
+            tanom_id,
+            tanom_name,
+            tanom_category
+        FROM tanom
+        ORDER BY tanom_name
+    ");
+
+    $tanoms = $stmt->fetchAll();
+
+    // Fetch Order Records
+    $stmt = $pdo->query("
+        SELECT
+            o.order_id,
+            o.order_date,
+            o.delivery_date,
+            u.user_username,
+            u.user_email,
+            t.tanom_name,
+            t.tanom_category
+        FROM orders o
+        JOIN users u ON o.user_id = u.user_id
+        JOIN tanom t ON o.tanom_id = t.tanom_id
+        ORDER BY o.order_id DESC
+    ");
+
+    $orders = $stmt->fetchAll();
+}
+
+// Create Order
+if ($section === 'orders' && $action === 'create') {
+
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+
+        requireCsrfToken();
+
+        $userId = (int) ($_POST['user_id'] ?? 0);
+        $tanomId = (int) ($_POST['tanom_id'] ?? 0);
+
+        if ($userId > 0 && $tanomId > 0) {
+
+            // Get Tanom price
+            $stmt = $pdo->prepare("
+                SELECT tanom_price
+                FROM tanom
+                WHERE tanom_id = ?
+            ");
+
+            $stmt->execute([$tanomId]);
+            $tanom = $stmt->fetch();
+
+            if ($tanom) {
+
+                $quantity = 1;
+                $total = $tanom['tanom_price'];
+
+                $stmt = $pdo->prepare("
+                    INSERT INTO orders (
+                        user_id,
+                        tanom_id,
+                        order_quantity,
+                        order_total
+                    )
+                    VALUES (?, ?, ?, ?)
+                ");
+
+                $stmt->execute([
+                    $userId,
+                    $tanomId,
+                    $quantity,
+                    $total
+                ]);
+
+                setAlert('Order created successfully.');
+
+            } else {
+                setAlert('Tanom not found.');
+            }
+
+        } else {
+            setAlert('Please select a user and tanom.');
         }
 
-        redirectToSection('borrow');
+        redirectToSection('orders');
+    }
+}
+
+// Mark Order as Delivered
+if ($section === 'orders' && $action === 'deliver') {
+
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+
+        requireCsrfToken();
+
+        $orderId = (int) ($_POST['id'] ?? 0);
+
+        $stmt = $pdo->prepare("
+            UPDATE orders
+            SET delivery_date = CURRENT_TIMESTAMP
+            WHERE order_id = ?
+            AND delivery_date IS NULL
+        ");
+
+        $stmt->execute([$orderId]);
+
+        if ($stmt->rowCount() > 0) {
+            setAlert('Order marked as delivered successfully.');
+        } else {
+            setAlert('Order not found or already delivered.');
+        }
+
+        redirectToSection('orders');
     }
 }
 ?>
@@ -375,7 +378,7 @@ if ($section === 'borrow' && $action === 'return') {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Manager - Library System</title>
+    <title>Manager - Tanom ni mama</title>
 </head>
 
 <body>
@@ -388,110 +391,77 @@ if ($section === 'borrow' && $action === 'return') {
 
     <hr>
 
-    <h2>Simple Library System</h2>
+    <h2>Tanom ni mama</h2>
 
     <nav>
-        <a href="index.php?section=students">Students</a> |
-        <a href="index.php?section=books">Books</a> |
-        <a href="index.php?section=borrow">Borrow</a>
+        <a href="index.php?section=users">Users</a> |
+        <a href="index.php?section=tanom">Tanom</a> |
+        <a href="index.php?section=orders">Orders</a>
     </nav>
 
     <hr>
 
     <!-- =====================================
-         STUDENTS SECTION
+         USERS SECTION
     ====================================== -->
 
-    <?php if ($section === 'students'): ?>
+    <?php if ($section === 'users'): ?>
 
-        <h1>Students</h1>
+        <h1>Users</h1>
 
-        <p>
-            <a href="index.php?section=students&action=create">
-                Add Student
-            </a>
-        </p>
+        <?php if ($action === 'update'): ?>
 
-        <?php if ($action === 'create'): ?>
-
-            <h2>Add Student</h2>
+            <h2>Update User</h2>
 
             <form method="POST">
 
+                <input
+                    type="hidden"
+                    name="csrf_token"
+                    value="<?= htmlspecialchars(generateCsrfToken()) ?>"
+                >
+
                 <p>
-                    <label>First Name</label><br>
+                    <label>Email</label><br>
                     <input
-                        type="text"
-                        name="student_first_name"
+                        type="email"
+                        name="user_email"
+                        maxlength="50"
+                        value="<?= htmlspecialchars($user['user_email']) ?>"
                         required
                     >
                 </p>
 
                 <p>
-                    <label>Last Name</label><br>
+                    <label>Username</label><br>
                     <input
                         type="text"
-                        name="student_last_name"
+                        name="user_username"
+                        maxlength="50"
+                        value="<?= htmlspecialchars($user['user_username']) ?>"
                         required
                     >
                 </p>
 
                 <p>
-                    <label>Course</label><br>
+                    <label>New Password (leave blank to keep current)</label><br>
                     <input
-                        type="text"
-                        name="student_course"
-                        required
-                    >
-                </p>
-
-                <button type="submit">Save</button>
-
-                <a href="index.php?section=students">
-                    Cancel
-                </a>
-
-            </form>
-
-        <?php elseif ($action === 'update'): ?>
-
-            <h2>Update Student</h2>
-
-            <form method="POST">
-
-                <p>
-                    <label>First Name</label><br>
-                    <input
-                        type="text"
-                        name="student_first_name"
-                        value="<?= htmlspecialchars($student['student_first_name']) ?>"
-                        required
+                        type="password"
+                        name="user_password"
                     >
                 </p>
 
                 <p>
-                    <label>Last Name</label><br>
-                    <input
-                        type="text"
-                        name="student_last_name"
-                        value="<?= htmlspecialchars($student['student_last_name']) ?>"
-                        required
-                    >
-                </p>
-
-                <p>
-                    <label>Course</label><br>
-                    <input
-                        type="text"
-                        name="student_course"
-                        value="<?= htmlspecialchars($student['student_course']) ?>"
-                        required
-                    >
+                    <label>Role</label><br>
+                    <select name="user_role" required>
+                        <option value="user" <?= $user['user_role'] === 'user' ? 'selected' : '' ?>>User</option>
+                        <option value="manager" <?= $user['user_role'] === 'manager' ? 'selected' : '' ?>>Manager</option>
+                    </select>
                 </p>
 
                 <button type="submit">Update</button>
 
-                <a href="index.php?section=students">
+                <a href="index.php?section=users">
                     Cancel
                 </a>
 
@@ -503,43 +473,48 @@ if ($section === 'borrow' && $action === 'return') {
 
                 <thead>
                     <tr>
-                        <th>Student ID</th>
-                        <th>First Name</th>
-                        <th>Last Name</th>
-                        <th>Course</th>
+                        <th>User ID</th>
+                        <th>Email</th>
+                        <th>Username</th>
+                        <th>Role</th>
                         <th>Created At</th>
+                        <th>Updated At</th>
                         <th>Actions</th>
                     </tr>
                 </thead>
 
                 <tbody>
 
-                    <?php foreach ($students as $student): ?>
+                    <?php foreach ($users as $u): ?>
 
                         <tr>
 
                             <td>
-                                <?= htmlspecialchars($student['student_id']) ?>
+                                <?= htmlspecialchars($u['user_id']) ?>
                             </td>
 
                             <td>
-                                <?= htmlspecialchars($student['student_first_name']) ?>
+                                <?= htmlspecialchars($u['user_email']) ?>
                             </td>
 
                             <td>
-                                <?= htmlspecialchars($student['student_last_name']) ?>
+                                <?= htmlspecialchars($u['user_username']) ?>
                             </td>
 
                             <td>
-                                <?= htmlspecialchars($student['student_course']) ?>
+                                <?= htmlspecialchars($u['user_role']) ?>
                             </td>
 
                             <td>
-                                <?= htmlspecialchars($student['student_created_at_']) ?>
+                                <?= htmlspecialchars($u['user_created_at']) ?>
                             </td>
 
                             <td>
-                                <a href="index.php?section=students&action=update&id=<?= $student['student_id'] ?>">
+                                <?= htmlspecialchars($u['user_updated_at']) ?>
+                            </td>
+
+                            <td>
+                                <a href="index.php?section=users&action=update&id=<?= $u['user_id'] ?>">
                                     Edit
                                 </a>
                             </td>
@@ -558,39 +533,37 @@ if ($section === 'borrow' && $action === 'return') {
 
 
     <!-- =====================================
-         BOOKS SECTION
+         TANOM SECTION
     ====================================== -->
 
-    <?php if ($section === 'books'): ?>
+    <?php if ($section === 'tanom'): ?>
 
-        <h1>Books</h1>
+        <h1>Tanom</h1>
 
         <p>
-            <a href="index.php?section=books&action=create">
-                Add Book
+            <a href="index.php?section=tanom&action=create">
+                Add Tanom
             </a>
         </p>
 
         <?php if ($action === 'create'): ?>
 
-            <h2>Add Book</h2>
+            <h2>Add Tanom</h2>
 
             <form method="POST">
 
-                <p>
-                    <label>Title</label><br>
-                    <input
-                        type="text"
-                        name="book_title"
-                        required
-                    >
-                </p>
+                <input
+                    type="hidden"
+                    name="csrf_token"
+                    value="<?= htmlspecialchars(generateCsrfToken()) ?>"
+                >
 
                 <p>
-                    <label>Author</label><br>
+                    <label>Tanom Name</label><br>
                     <input
                         type="text"
-                        name="book_author"
+                        name="tanom_name"
+                        maxlength="100"
                         required
                     >
                 </p>
@@ -599,14 +572,15 @@ if ($section === 'borrow' && $action === 'return') {
                     <label>Category</label><br>
                     <input
                         type="text"
-                        name="book_category"
+                        name="tanom_category"
+                        maxlength="50"
                         required
                     >
                 </p>
 
                 <button type="submit">Save</button>
 
-                <a href="index.php?section=books">
+                <a href="index.php?section=tanom">
                     Cancel
                 </a>
 
@@ -614,26 +588,23 @@ if ($section === 'borrow' && $action === 'return') {
 
         <?php elseif ($action === 'update'): ?>
 
-            <h2>Update Book</h2>
+            <h2>Update Tanom</h2>
 
             <form method="POST">
 
-                <p>
-                    <label>Title</label><br>
-                    <input
-                        type="text"
-                        name="book_title"
-                        value="<?= htmlspecialchars($book['book_title']) ?>"
-                        required
-                    >
-                </p>
+                <input
+                    type="hidden"
+                    name="csrf_token"
+                    value="<?= htmlspecialchars(generateCsrfToken()) ?>"
+                >
 
                 <p>
-                    <label>Author</label><br>
+                    <label>Tanom Name</label><br>
                     <input
                         type="text"
-                        name="book_author"
-                        value="<?= htmlspecialchars($book['book_author']) ?>"
+                        name="tanom_name"
+                        maxlength="100"
+                        value="<?= htmlspecialchars($tanom['tanom_name']) ?>"
                         required
                     >
                 </p>
@@ -642,15 +613,16 @@ if ($section === 'borrow' && $action === 'return') {
                     <label>Category</label><br>
                     <input
                         type="text"
-                        name="book_category"
-                        value="<?= htmlspecialchars($book['book_category']) ?>"
+                        name="tanom_category"
+                        maxlength="50"
+                        value="<?= htmlspecialchars($tanom['tanom_category']) ?>"
                         required
                     >
                 </p>
 
                 <button type="submit">Update</button>
 
-                <a href="index.php?section=books">
+                <a href="index.php?section=tanom">
                     Cancel
                 </a>
 
@@ -662,10 +634,9 @@ if ($section === 'borrow' && $action === 'return') {
 
                 <thead>
                     <tr>
-                        <th>Book ID</th>
-                        <th>Book Title</th>
-                        <th>Book Author</th>
-                        <th>Book Category</th>
+                        <th>Tanom ID</th>
+                        <th>Tanom Name</th>
+                        <th>Category</th>
                         <th>Created At</th>
                         <th>Actions</th>
                     </tr>
@@ -673,32 +644,28 @@ if ($section === 'borrow' && $action === 'return') {
 
                 <tbody>
 
-                    <?php foreach ($books as $book): ?>
+                    <?php foreach ($tanomList as $t): ?>
 
                         <tr>
 
                             <td>
-                                <?= htmlspecialchars($book['book_id']) ?>
+                                <?= htmlspecialchars($t['tanom_id']) ?>
                             </td>
 
                             <td>
-                                <?= htmlspecialchars($book['book_title']) ?>
+                                <?= htmlspecialchars($t['tanom_name']) ?>
                             </td>
 
                             <td>
-                                <?= htmlspecialchars($book['book_author']) ?>
+                                <?= htmlspecialchars($t['tanom_category']) ?>
                             </td>
 
                             <td>
-                                <?= htmlspecialchars($book['book_category']) ?>
+                                <?= htmlspecialchars($t['tanom_created_at']) ?>
                             </td>
 
                             <td>
-                                <?= htmlspecialchars($book['book_created_at']) ?>
-                            </td>
-
-                            <td>
-                                <a href="index.php?section=books&action=update&id=<?= $book['book_id'] ?>">
+                                <a href="index.php?section=tanom&action=update&id=<?= $t['tanom_id'] ?>">
                                     Edit
                                 </a>
                             </td>
@@ -717,43 +684,44 @@ if ($section === 'borrow' && $action === 'return') {
 
 
     <!-- =====================================
-         BORROW SECTION
+         ORDERS SECTION
     ====================================== -->
 
-    <?php if ($section === 'borrow'): ?>
+    <?php if ($section === 'orders'): ?>
 
-        <h1>Borrow</h1>
+        <h1>Orders</h1>
 
         <p>
-            <a href="index.php?section=borrow&action=create">
-                Borrow a Book
+            <a href="index.php?section=orders&action=create">
+                Create Order
             </a>
         </p>
 
         <?php if ($action === 'create'): ?>
 
-            <h3>Borrow a Book</h3>
+            <h3>Create Order</h3>
 
             <form method="POST">
 
-                <p>
-                    <label>Student:</label><br>
+                <input
+                    type="hidden"
+                    name="csrf_token"
+                    value="<?= htmlspecialchars(generateCsrfToken()) ?>"
+                >
 
-                    <select name="student_id" required>
+                <p>
+                    <label>User:</label><br>
+
+                    <select name="user_id" required>
 
                         <option value="">
-                            -- Select Student --
+                            -- Select User --
                         </option>
 
-                        <?php foreach ($students as $student): ?>
+                        <?php foreach ($users as $u): ?>
 
-                            <option value="<?= $student['student_id'] ?>">
-
-                                <?= htmlspecialchars(
-                                    $student['student_first_name'] . ' ' .
-                                    $student['student_last_name']
-                                ) ?>
-
+                            <option value="<?= (int) $u['user_id'] ?>">
+                                <?= htmlspecialchars($u['user_username'] . ' (' . $u['user_email'] . ')') ?>
                             </option>
 
                         <?php endforeach; ?>
@@ -762,23 +730,18 @@ if ($section === 'borrow' && $action === 'return') {
                 </p>
 
                 <p>
-                    <label>Book:</label><br>
+                    <label>Tanom:</label><br>
 
-                    <select name="book_id" required>
+                    <select name="tanom_id" required>
 
                         <option value="">
-                            -- Select Book --
+                            -- Select Tanom --
                         </option>
 
-                        <?php foreach ($books as $book): ?>
+                        <?php foreach ($tanoms as $t): ?>
 
-                            <option value="<?= $book['book_id'] ?>">
-
-                                <?= htmlspecialchars(
-                                    $book['book_title'] . ' - ' .
-                                    $book['book_author']
-                                ) ?>
-
+                            <option value="<?= (int) $t['tanom_id'] ?>">
+                                <?= htmlspecialchars($t['tanom_name'] . ' - ' . $t['tanom_category']) ?>
                             </option>
 
                         <?php endforeach; ?>
@@ -787,10 +750,10 @@ if ($section === 'borrow' && $action === 'return') {
                 </p>
 
                 <button type="submit">
-                    Borrow
+                    Place Order
                 </button>
 
-                <a href="index.php?section=borrow">
+                <a href="index.php?section=orders">
                     Cancel
                 </a>
 
@@ -799,18 +762,18 @@ if ($section === 'borrow' && $action === 'return') {
         <?php endif; ?>
 
 
-        <h2>Borrow Records</h2>
+        <h2>Orders Records</h2>
 
         <table border="1" cellpadding="5">
 
             <thead>
                 <tr>
-                    <th>Borrow ID</th>
-                    <th>Student Name</th>
-                    <th>Book Title</th>
-                    <th>Book Author</th>
-                    <th>Created At</th>
-                    <th>Returned At</th>
+                    <th>Order ID</th>
+                    <th>Customer</th>
+                    <th>Tanom Name</th>
+                    <th>Category</th>
+                    <th>Order Date</th>
+                    <th>Delivery Date</th>
                     <th>Status</th>
                     <th>Actions</th>
                 </tr>
@@ -818,42 +781,39 @@ if ($section === 'borrow' && $action === 'return') {
 
             <tbody>
 
-                <?php foreach ($borrows as $borrow): ?>
+                <?php foreach ($orders as $order): ?>
 
                     <tr>
 
                         <td>
-                            <?= htmlspecialchars($borrow['borrow_id']) ?>
+                            <?= htmlspecialchars($order['order_id']) ?>
                         </td>
 
                         <td>
-                            <?= htmlspecialchars(
-                                $borrow['student_first_name'] . ' ' .
-                                $borrow['student_last_name']
-                            ) ?>
+                            <?= htmlspecialchars($order['user_username']) ?>
                         </td>
 
                         <td>
-                            <?= htmlspecialchars($borrow['book_title']) ?>
+                            <?= htmlspecialchars($order['tanom_name']) ?>
                         </td>
 
                         <td>
-                            <?= htmlspecialchars($borrow['book_author']) ?>
+                            <?= htmlspecialchars($order['tanom_category']) ?>
                         </td>
 
                         <td>
-                            <?= htmlspecialchars($borrow['borrow_date']) ?>
+                            <?= htmlspecialchars($order['order_date']) ?>
                         </td>
 
                         <td>
 
-                            <?php if ($borrow['borrow_return_date'] === null): ?>
+                            <?php if ($order['delivery_date'] === null): ?>
 
-                                Not Returned
+                                Not Delivered
 
                             <?php else: ?>
 
-                                <?= htmlspecialchars($borrow['borrow_return_date']) ?>
+                                <?= htmlspecialchars($order['delivery_date']) ?>
 
                             <?php endif; ?>
 
@@ -861,13 +821,13 @@ if ($section === 'borrow' && $action === 'return') {
 
                         <td>
 
-                            <?php if ($borrow['borrow_return_date']): ?>
+                            <?php if ($order['delivery_date']): ?>
 
-                                Returned
+                                Delivered
 
                             <?php else: ?>
 
-                                Borrowed
+                                Pending
 
                             <?php endif; ?>
 
@@ -875,22 +835,28 @@ if ($section === 'borrow' && $action === 'return') {
 
                         <td>
 
-                            <?php if (!$borrow['borrow_return_date']): ?>
+                            <?php if (!$order['delivery_date']): ?>
 
                                 <form
                                     method="POST"
-                                    action="index.php?section=borrow&action=return"
-                                    onsubmit="return confirm('Mark this book as returned?');"
+                                    action="index.php?section=orders&action=deliver"
+                                    onsubmit="return confirm('Mark this order as delivered?');"
                                 >
 
                                     <input
                                         type="hidden"
+                                        name="csrf_token"
+                                        value="<?= htmlspecialchars(generateCsrfToken()) ?>"
+                                    >
+
+                                    <input
+                                        type="hidden"
                                         name="id"
-                                        value="<?= (int) $borrow['borrow_id'] ?>"
+                                        value="<?= (int) $order['order_id'] ?>"
                                     >
 
                                     <button type="submit">
-                                        Return
+                                        Mark as Delivered
                                     </button>
 
                                 </form>
