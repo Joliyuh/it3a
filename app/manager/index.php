@@ -401,9 +401,7 @@ if ($section === 'orders' && $action === 'deliver') {
 
     <hr>
 
-    <!-- =====================================
-         USERS SECTION
-    ====================================== -->
+    <!-- USERS SECTION -->
 
     <?php if ($section === 'users'): ?>
 
@@ -489,29 +487,12 @@ if ($section === 'orders' && $action === 'deliver') {
 
                         <tr>
 
-                            <td>
-                                <?= htmlspecialchars($u['user_id']) ?>
-                            </td>
-
-                            <td>
-                                <?= htmlspecialchars($u['user_email']) ?>
-                            </td>
-
-                            <td>
-                                <?= htmlspecialchars($u['user_username']) ?>
-                            </td>
-
-                            <td>
-                                <?= htmlspecialchars($u['user_role']) ?>
-                            </td>
-
-                            <td>
-                                <?= htmlspecialchars($u['user_created_at']) ?>
-                            </td>
-
-                            <td>
-                                <?= htmlspecialchars($u['user_updated_at']) ?>
-                            </td>
+                            <td><?= htmlspecialchars($u['user_id']) ?></td>
+                            <td><?= htmlspecialchars($u['user_email']) ?></td>
+                            <td><?= htmlspecialchars($u['user_username']) ?></td>
+                            <td><?= htmlspecialchars($u['user_role']) ?></td>
+                            <td><?= htmlspecialchars($u['user_created_at']) ?></td>
+                            <td><?= htmlspecialchars($u['user_updated_at']) ?></td>
 
                             <td>
                                 <a href="index.php?section=users&action=update&id=<?= $u['user_id'] ?>">
@@ -532,9 +513,7 @@ if ($section === 'orders' && $action === 'deliver') {
     <?php endif; ?>
 
 
-    <!-- =====================================
-         TANOM SECTION
-    ====================================== -->
+    <!-- TANOM SECTION -->
 
     <?php if ($section === 'tanom'): ?>
 
@@ -648,21 +627,10 @@ if ($section === 'orders' && $action === 'deliver') {
 
                         <tr>
 
-                            <td>
-                                <?= htmlspecialchars($t['tanom_id']) ?>
-                            </td>
-
-                            <td>
-                                <?= htmlspecialchars($t['tanom_name']) ?>
-                            </td>
-
-                            <td>
-                                <?= htmlspecialchars($t['tanom_category']) ?>
-                            </td>
-
-                            <td>
-                                <?= htmlspecialchars($t['tanom_created_at']) ?>
-                            </td>
+                            <td><?= htmlspecialchars($t['tanom_id']) ?></td>
+                            <td><?= htmlspecialchars($t['tanom_name']) ?></td>
+                            <td><?= htmlspecialchars($t['tanom_category']) ?></td>
+                            <td><?= htmlspecialchars($t['tanom_created_at']) ?></td>
 
                             <td>
                                 <a href="index.php?section=tanom&action=update&id=<?= $t['tanom_id'] ?>">
@@ -683,9 +651,7 @@ if ($section === 'orders' && $action === 'deliver') {
     <?php endif; ?>
 
 
-    <!-- =====================================
-         ORDERS SECTION
-    ====================================== -->
+    <!-- ORDERS SECTION -->
 
     <?php if ($section === 'orders'): ?>
 
@@ -785,52 +751,26 @@ if ($section === 'orders' && $action === 'deliver') {
 
                     <tr>
 
-                        <td>
-                            <?= htmlspecialchars($order['order_id']) ?>
-                        </td>
+                        <td><?= htmlspecialchars($order['order_id']) ?></td>
+                        <td><?= htmlspecialchars($order['user_username']) ?></td>
+                        <td><?= htmlspecialchars($order['tanom_name']) ?></td>
+                        <td><?= htmlspecialchars($order['tanom_category']) ?></td>
+                        <td><?= htmlspecialchars($order['order_date']) ?></td>
 
                         <td>
-                            <?= htmlspecialchars($order['user_username']) ?>
-                        </td>
-
-                        <td>
-                            <?= htmlspecialchars($order['tanom_name']) ?>
-                        </td>
-
-                        <td>
-                            <?= htmlspecialchars($order['tanom_category']) ?>
-                        </td>
-
-                        <td>
-                            <?= htmlspecialchars($order['order_date']) ?>
-                        </td>
-
-                        <td>
-
                             <?php if ($order['delivery_date'] === null): ?>
-
                                 Not Delivered
-
                             <?php else: ?>
-
                                 <?= htmlspecialchars($order['delivery_date']) ?>
-
                             <?php endif; ?>
-
                         </td>
 
                         <td>
-
                             <?php if ($order['delivery_date']): ?>
-
                                 Delivered
-
                             <?php else: ?>
-
                                 Pending
-
                             <?php endif; ?>
-
                         </td>
 
                         <td>
@@ -876,9 +816,7 @@ if ($section === 'orders' && $action === 'deliver') {
     <?php endif; ?>
 
 
-    <!-- =====================================
-         ALERT MESSAGE
-    ====================================== -->
+    <!-- ALERT MESSAGE -->
 
     <?php if (isset($_SESSION['alert'])): ?>
 
