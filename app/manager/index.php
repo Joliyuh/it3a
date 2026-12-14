@@ -378,7 +378,7 @@ if ($section === 'orders' && $action === 'deliver') {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Manager - Tanom ni mama</title>
+    <title>Manager - Bulak ni mama</title>
 </head>
 
 <body>
@@ -391,7 +391,7 @@ if ($section === 'orders' && $action === 'deliver') {
 
     <hr>
 
-    <h2>Tanom ni mama</h2>
+    <h2>Bulak ni mama</h2>
 
     <nav>
         <a href="index.php?section=users">Users</a> |
