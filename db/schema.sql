@@ -22,7 +22,7 @@ CREATE TABLE IF NOT EXISTS users (
     user_email VARCHAR(50) NOT NULL,
     user_username VARCHAR(50) NOT NULL,
     user_password VARCHAR(255) NOT NULL,
-    user_role ENUM('manager', 'user') NOT NULL DEFAULT 'user',
+    user_role ENUM('admin', 'manager', 'user') NOT NULL DEFAULT 'user',
 
     user_created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
 
@@ -35,6 +35,7 @@ CREATE TABLE IF NOT EXISTS users (
 INSERT INTO users
 (user_email, user_username, user_password, user_role)
 VALUES
+('admin@example.com', 'admin', '1234', 'admin'),
 ('manager@example.com', 'manager', '1234', 'manager'),
 ('user@example.com', 'user', '1234', 'user');
 
